@@ -7,7 +7,6 @@ function insert_post_data($user_id,$grade,$name,$location,$description,$video_fi
     $stmt = $conn->prepare("INSERT INTO posts (user_id,grade,name,location,description,video_file,post_date) VALUES (?,?,?,?,?,?,?)");
     $time = date("Y-m-d H:i:s");
     $stmt->bind_param("issssss",$user_id,$grade,$name,$location,$description,$video_file,$time);
-    $t = func_get_args();
     $stmt->execute();
     $stmt->close();
     $conn->close();

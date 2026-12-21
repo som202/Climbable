@@ -2,7 +2,7 @@
 $servername = "localhost";
 $username_db = "root";
 $password_db = "";
-$dbname = "testdb";
+$dbname = "climbable";
 
 $conn = new mysqli($servername, $username_db, $password_db, $dbname);
 

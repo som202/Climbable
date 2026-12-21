@@ -27,7 +27,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
                 $conn->close();
                 if ($_SESSION["user_id"] !== $found_username_id) {
                     $_SESSION["user_exists"] = "Specified username already exists";
-                    $_SESSION["entered_username"] = $username;
                 }
                 header("Location: profile_settings.php");
                 exit();
@@ -128,7 +127,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
         }
         $image_file_type = strtolower(pathinfo($_FILES["image"]["name"], PATHINFO_EXTENSION));
         if (!in_array($image_file_type, ['jpg', 'jpeg', 'png'])) {
-            die("This video format is not supported. List of supported formats: mp4,avi,mov,mkv,flv,wmv");
+            die("This image format is not supported. List of supported formats: jpg, jpeg, png");
         }
         if ($_FILES['image']['size'] > 10485760) {
             die("Image file size is more than 10MB limit.");
