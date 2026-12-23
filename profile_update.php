@@ -10,8 +10,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
             $stmt->bind_param("s",$username_to_set);
             $stmt->execute();
             $res = $stmt->get_result();
+            $stmt->close();
             if ($res->num_rows === 0) {
-                $stmt->close();
                 $stmt2 = $conn->prepare("UPDATE users SET username = ? WHERE id = ?");
                 $stmt2->bind_param("si", $username_to_set, $_SESSION["user_id"]);
                 $stmt2->execute();
@@ -23,10 +23,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
             else {
                 $row = $res->fetch_assoc();
                 $found_username_id = $row["id"];
-                $stmt->close();
                 $conn->close();
                 if ($_SESSION["user_id"] !== $found_username_id) {
                     $_SESSION["user_exists"] = "Specified username already exists";
+                }
+                else {
+                    $_SESSION["user_exists"] = "You are trying to change your username to the one you already have";
                 }
                 header("Location: profile_settings.php");
                 exit();
@@ -70,10 +72,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
                 $stmt->bind_param("i",$_SESSION["user_id"]);
                 $stmt->execute();
                 $res = $stmt->get_result();
+                $stmt->close();
                 if ($res->num_rows === 1) {
                     $row = $res->fetch_assoc();
                     $cur_pw_hash = $row["hashed_value"];
-                    $stmt->close();
                     if (password_verify($cur_pw, $cur_pw_hash)) {
                         $new_pw_hash = password_hash($new_pw, PASSWORD_BCRYPT);
                         $stmt2 = $conn->prepare("UPDATE passwords SET hashed_value = ? WHERE user_id = ?");
@@ -93,7 +95,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
                     }
                 }
                 else {
-                    $stmt->close();
                     $conn->close();
                     die("Your account is missing password in the db");
                 }
@@ -156,15 +157,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
             $stmt->bind_param("i", $_SESSION["user_id"]);
             $stmt->execute();
             $res = $stmt->get_result();
+            $stmt->close();
             if ($res->num_rows === 0) {
-                $stmt->close();
                 $conn->close();
                 die("Password is missing from the database");
             }
             else {
                 $row = $res->fetch_assoc();
                 $pw_hash = $row["hashed_value"];
-                $stmt->close();
                 if (password_verify($pw, $pw_hash)) {
                     $stmt2 = $conn->prepare("DELETE FROM users WHERE id = ?");
                     $stmt2->bind_param("i", $_SESSION["user_id"]);

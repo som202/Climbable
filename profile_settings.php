@@ -25,6 +25,8 @@ if (is_null($picture) || $picture === "") {
     $picture = "profilepics/user_default.png";
 }
 $visibility = uid_get_data($_SESSION["user_id"],"is_public");
+//close connection that was open by importing uid_get_data
+$conn->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">

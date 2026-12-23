@@ -24,8 +24,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt2->bind_param("s", $username);
             $stmt2->execute();
             $user_id = $stmt2->insert_id;
-            $hashed_pw = password_hash($password, PASSWORD_BCRYPT);
             $stmt2->close();
+            
+            $hashed_pw = password_hash($password, PASSWORD_BCRYPT);
             $stmt3 = $conn->prepare("INSERT INTO passwords (user_id, hashed_value) VALUES (?,?)");
             $stmt3->bind_param("is", $user_id, $hashed_pw);
             $stmt3->execute();

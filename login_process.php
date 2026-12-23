@@ -14,18 +14,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->bind_param("s", $username);
         $stmt->execute();
         $res = $stmt->get_result();
+        $stmt->close();
         if ($res->num_rows === 1) {
             $row = $res->fetch_assoc();
             $user_id = $row["id"];
-            $stmt->close();
             $stmt2 = $conn->prepare("SELECT hashed_value FROM passwords WHERE user_id = ?");
-            $stmt2->bind_param("s", $user_id);
+            $stmt2->bind_param("i", $user_id);
             $stmt2->execute();
             $res2 = $stmt2->get_result();
+            $stmt2->close();
             if ($res2->num_rows === 1) {
                 $row2 = $res2->fetch_assoc();
                 $user_pw_hash = $row2["hashed_value"];
-                $stmt2->close();
                 $conn->close();
                 if (password_verify($password,$user_pw_hash)) {
                     $_SESSION["user_id"] = $user_id;
@@ -40,13 +40,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
             }
             else {
-                $stmt2->close();
                 $conn->close();
                 die("User is found, but their password is missing from db");
             }
         }
         else {
-            $stmt->close();
             $conn->close();
             $_SESSION["user_not_registered"] = "This username isn't registered";
             $_SESSION["entered_username"] = $username;

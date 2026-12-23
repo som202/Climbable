@@ -12,14 +12,13 @@ function uid_get_data($uid,$data) {
     $stmt->bind_param("i", $uid);
     $stmt->execute();
     $res = $stmt->get_result();
+    $stmt->close();
     if ($res->num_rows === 1) {
         $row = $res->fetch_assoc();
-        $stmt->close();
         //connection is gonna be closed in the main script, because this function is going to be called multiple times
         return $row[$data];
     }
     else {
-        $stmt->close();
         $conn->close();
         die("User with specified id doesn't exist in the database");
     }

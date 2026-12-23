@@ -14,13 +14,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt->bind_param("s", $exp);
         $stmt->execute();
         $res = $stmt->get_result();
+        $stmt->close();
         $found_users = array();
         while($row = $res->fetch_assoc()) {
             $found_users[$row["id"]] = $row["username"];
         }
         header('Content-Type: application/json');
         echo json_encode($found_users);
-        $stmt->close();
         $conn->close();
     } 
     else {
