@@ -23,10 +23,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt2->execute();
             $res2 = $stmt2->get_result();
             $stmt2->close();
+            $conn->close();
             if ($res2->num_rows === 1) {
                 $row2 = $res2->fetch_assoc();
                 $user_pw_hash = $row2["hashed_value"];
-                $conn->close();
                 if (password_verify($password,$user_pw_hash)) {
                     $_SESSION["user_id"] = $user_id;
                     header("Location: profile.php?id=".urlencode($user_id));

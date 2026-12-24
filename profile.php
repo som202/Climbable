@@ -10,7 +10,8 @@ else {
     die("This page only supports get requests");
 }
 
-require('uid_get_data.php');
+require('db_connect.php');
+require('db_functions.php');
 // page will die if the user with specified id doesn't exist
 $profile_username = uid_get_data($_GET["id"],"username");
 $name = uid_get_data($_GET["id"],"name");
@@ -93,14 +94,13 @@ if ($visibility === 0) {
     <div id="table-container">
     <?php
     $page = isset($_GET["page"]) && intval($_GET["page"]) > 0 ? intval($_GET["page"]) : 1;
-    //get the total number of pages
     $stmt = $conn->prepare("SELECT COUNT(*) AS total_posts FROM posts WHERE user_id = ?");
     $stmt->bind_param("i", $_GET["id"]);
     $stmt->execute();
     $res = $stmt->get_result();
+    $stmt->close();
     $row = $res->fetch_assoc();
     $total_posts = $row["total_posts"];
-    $stmt->close();
     
     if ($total_posts > 0) {
         $total_pages = ceil($total_posts/10);
@@ -112,6 +112,8 @@ if ($visibility === 0) {
         $stmt2->bind_param("ii", $_GET["id"], $offset);
         $stmt2->execute();
         $res2 = $stmt2->get_result();
+        $stmt2->close();
+        $conn->close();
         echo <<<html
         <table>
         <thead>
@@ -145,8 +147,7 @@ if ($visibility === 0) {
         </tbody>
         </table>
         html;
-        $stmt2->close();
-        $conn->close();
+
         echo "<div id='page-buttons'>";
         if ($page > 1) {
             echo "<a id='arrow-button' href='?id=".$_GET["id"]."&page=".$page-1 . "'>&laquo;</a>";

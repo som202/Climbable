@@ -18,8 +18,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     strlen($_POST["location"]) <= 60 && strlen($_POST["description"]) <= 256) {
 
         //if a video file was attached, validate it, upload it to the server and send to db 
-
-        require('post_data_insert.php');
         
         if ($_FILES["video"]["name"] !== "") {
             if ($_FILES["video"]["error"] !== 0) {
@@ -45,7 +43,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
         if (!isset($target_file)) { $target_file = NULL; }
+        require('db_connect.php');
+        require('db_functions.php');
         insert_post_data($_SESSION["user_id"],$_POST["grade"],$_POST["name"],$_POST["location"],$_POST["description"],$target_file);
+        $conn->close();
         header("Location: profile.php?id=".urlencode($_SESSION["user_id"]));
         exit();
     }

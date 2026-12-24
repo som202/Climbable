@@ -9,7 +9,8 @@ else {
     die("This page only supports get requests");
 }
 
-require('uid_get_data.php');
+require('db_connect.php');
+require('db_functions.php');
 // page will die if the user with specified id doesn't exist
 $profile_username = uid_get_data($_SESSION["user_id"],"username");
 $name = uid_get_data($_SESSION["user_id"],"name");
@@ -25,7 +26,6 @@ if (is_null($picture) || $picture === "") {
     $picture = "profilepics/user_default.png";
 }
 $visibility = uid_get_data($_SESSION["user_id"],"is_public");
-//close connection that was open by importing uid_get_data
 $conn->close();
 ?>
 <!DOCTYPE html>

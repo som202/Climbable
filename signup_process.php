@@ -17,9 +17,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt = $conn->prepare("SELECT username FROM users WHERE username = ?");
         $stmt->bind_param("s", $username);
         $stmt->execute();
-        $stmt->store_result();
-        if ($stmt->num_rows === 0) {
-            $stmt->close();
+        $res = $stmt->get_result();
+        $stmt->close();
+        if ($res->num_rows === 0) {
             $stmt2 = $conn->prepare("INSERT INTO users (username) VALUES (?)");
             $stmt2->bind_param("s", $username);
             $stmt2->execute();
@@ -37,7 +37,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit();
         }
         else {
-            $stmt->close();
             $conn->close();
             $_SESSION["user_exists"] = "Specified username already exists";
             $_SESSION["entered_username"] = $username;
