@@ -12,8 +12,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         die("Missing post parameters");
     }
 
+    $validGrades = [];
+
+    for ($i = 1; $i <= 17; $i++) {
+        $validGrades[] = "V$i";
+    }
+
     //validate input and insert it into the database
-    if ($_POST["grade"] !== "" && strlen($_POST["grade"]) <= 15 &&
+    if (in_array($_POST["grade"], $validGrades, true) &&
     strlen($_POST["name"]) <= 60 && $_POST["location"] !== "" &&
     strlen($_POST["location"]) <= 60 && strlen($_POST["description"]) <= 256) {
 
@@ -51,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit();
     }
     else {
-        die("Text data doesn't match the requested format");
+        die("Post data doesn't match the requested format");
     }
 }
 else {
