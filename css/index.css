@@ -29,6 +29,10 @@ header #account {
     margin: 10px;
     font-weight: bold;
 }
+.messages-for-admin span {
+    font-size: 2em;
+    color: slateblue;
+}
 @media print {
     header, .user-tip {
         display: none;

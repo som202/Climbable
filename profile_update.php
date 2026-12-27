@@ -186,6 +186,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
             die("Password doesn't match the requested format");
         }
     }
+    else if (isset($_POST["uid_to_delete"])) {
+        require('db_connect.php');
+        require('db_functions.php');
+        if (uid_get_data($_SESSION["user_id"],"is_admin")) {
+            $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
+            $stmt->bind_param("i", $_POST["uid_to_delete"]);
+            $stmt->execute();
+            $stmt->close();
+            $conn->close();
+            $_SESSION["user_delete_success"] = "User's profile was successfully deleted";
+            header("Location: index.php");
+            exit();
+        }
+        else {
+            $conn->close();
+            die("You don't have sufficient rights for deleting users");
+        }
+    }
     else {
         die("Missing post parameters");
     }

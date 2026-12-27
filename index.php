@@ -52,6 +52,16 @@ session_start();
             </div>
             html;
         }
+        if (isset($_SESSION["user_delete_success"])) {
+            $msg = $_SESSION["user_delete_success"];
+            unset($_SESSION["user_delete_success"]);
+            
+            echo <<<html
+            <div class="messages-for-admin">
+                <span>$msg</span>
+            </div>
+            html;
+        }
         ?>
     </div>
 </body>

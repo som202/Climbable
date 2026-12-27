@@ -44,6 +44,7 @@ if ($visibility === 0) {
     <link rel="stylesheet" href="css/profile.css">
     <script src="js/profile.js" defer></script>
     <script src="js/mark_fields.js" defer></script>
+    <script src="js/admin_profile_control.js" defer></script>
     <title><?php echo htmlspecialchars($profile_username)."'s profile"?></title>
 </head>
 <body>
@@ -86,6 +87,24 @@ if ($visibility === 0) {
                 <button type="button" class="action-button">Post climb</button>
                 <button type="button" class="action-button">Edit posts</button>
                 <button type="button" class="action-button">Settings</button>
+            </div>
+            html;
+        }
+
+        if (isset($_SESSION["user_id"]) && $_GET["id"] != $_SESSION["user_id"] && uid_get_data($_SESSION["user_id"],"is_admin")) { 
+            echo  <<<html
+            <div id="admin-action-buttons">
+                <button type="button" class="action-button" id="delete-button">Delete</button>
+                <form id="delete-user-profile" action="profile_update.php" method="post">
+            html;
+                    echo '<input type="hidden" name="uid_to_delete" value="'.$_GET["id"].'">';
+            echo <<<html
+                    <span>Are you sure you want to delete this user's profile?</span><br>
+                    <div>
+                        <button type="submit" id="delete-confirm-button">Delete</button>
+                        <button type="button" id="delete-cancel-button">Cancel</button>
+                    </div>
+                </form>
             </div>
             html;
         }
