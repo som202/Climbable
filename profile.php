@@ -85,7 +85,6 @@ if ($visibility === 0) {
             echo <<<html
             <div id="action-buttons">
                 <button type="button" class="action-button">Post climb</button>
-                <button type="button" class="action-button">Edit posts</button>
                 <button type="button" class="action-button">Settings</button>
             </div>
             html;
@@ -124,10 +123,11 @@ if ($visibility === 0) {
     if ($total_posts > 0) {
         $total_pages = ceil($total_posts/10);
         if ($page > $total_pages) {
+            $conn->close();
             die("This page doesn't exist");
         }
         $offset = ($page-1)*10;
-        $stmt2 = $conn->prepare("SELECT grade, name, location, description, video_file, post_date FROM posts WHERE user_id = ? ORDER BY id DESC LIMIT 10 OFFSET ?");
+        $stmt2 = $conn->prepare("SELECT id, grade, name, location, description, video_file, post_date FROM posts WHERE user_id = ? ORDER BY id DESC LIMIT 10 OFFSET ?");
         $stmt2->bind_param("ii", $_GET["id"], $offset);
         $stmt2->execute();
         $res2 = $stmt2->get_result();
@@ -147,8 +147,14 @@ if ($visibility === 0) {
         </thead>
         <tbody>
         html;
+        $is_owner = isset($_SESSION["user_id"]) && $_SESSION["user_id"] == $_GET["id"];
         while($row2 = $res2->fetch_assoc()) {
-            echo "<tr><td>".htmlspecialchars($row2["grade"])."</td>";
+            echo "<tr>";
+
+            echo "<td>";
+            if ($is_owner) { echo "<button class='post-delete-button' type='button' data-post-id='".$row2["id"]."'>Delete</button>"; }
+            echo htmlspecialchars($row2["grade"])."</td>";
+
             echo "<td>".htmlspecialchars($row2["name"] === "" ? "-" : $row2["name"])."</td>";
             echo "<td>".htmlspecialchars($row2["location"])."</td>";
             echo "<td>".htmlspecialchars($row2["description"] === "" ? "-" : $row2["description"])."</td>";
@@ -160,7 +166,8 @@ if ($visibility === 0) {
             }
             $post_date = new DateTime($row2["post_date"]);
             $post_date = $post_date->format('d.m.Y H:i:s');
-            echo "<td>".$post_date."</td></tr>";
+            echo "<td>".$post_date."</td>";
+            echo "</tr>";
         }
         echo <<<html
         </tbody>
@@ -187,7 +194,7 @@ if ($visibility === 0) {
     <?php
     if (isset($_SESSION["user_id"]) && $_SESSION["user_id"] == $_GET["id"]) {
         echo <<<html
-        <div id="overlay">
+        <div id="post-overlay">
             <form id="post-form" method="post" enctype="multipart/form-data" action="post_process.php">
                 <button id="btn-close">&times;</button>
                 <div id="form-error">
@@ -233,6 +240,16 @@ if ($visibility === 0) {
                 </div>
                 <div id="submit-div">
                     <button type="submit">Create post</button>
+                </div>
+            </form>
+        </div>
+        <div id="delete-post-overlay">
+            <form id="delete-user-post" action="profile_update.php" method="post">
+                <input type="hidden" name="post_id_to_delete" id="delete-post-id">
+                <span>Are you sure you want to delete this post?</span>
+                <div>
+                    <button type="submit">Confirm</button>
+                    <button type="button" id="cancel-delete-post">Cancel</button>
                 </div>
             </form>
         </div>

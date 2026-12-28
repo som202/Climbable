@@ -204,6 +204,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_SESSION["user_id"])) {
             die("You don't have sufficient rights for deleting users");
         }
     }
+    else if (isset($_POST["post_id_to_delete"])) {
+        require('db_connect.php');
+        $stmt = $conn->prepare("DELETE FROM posts WHERE id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $_POST["post_id_to_delete"], $_SESSION["user_id"]);
+        $stmt->execute();
+        $stmt->close();
+        $conn->close();
+        header("Location: profile.php?id=".urlencode($_SESSION["user_id"]));
+        exit();
+    }
     else {
         die("Missing post parameters");
     }
