@@ -37,12 +37,12 @@ function compressImage($file, $targetWidth, $targetHeight, $destination) {
 }
 
 function insert_image($image_location, $uid) {
-    require('db_connect.php');
 
+    global $conn;
     $stmt = $conn->prepare("UPDATE users SET picture_file = ? WHERE id = ?");
     $stmt->bind_param("si", $image_location, $uid);
     $stmt->execute();
     $stmt->close();
-    $conn->close();
+    
 }
 ?>
